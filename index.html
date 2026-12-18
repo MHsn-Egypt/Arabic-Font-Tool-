@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أداة تنسيق الخطوط العربية | Arabic Font Pairing Tool</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Free Arabic OFL Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800;900&family=Almarai:wght@300;400;700;800&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@300;400;500;600;700;800;900&family=Changa:wght@300;400;500;600;700;800&family=El+Messiri:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Lalezar&family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900&family=Readex+Pro:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#0B132B',
+            midnightLight: '#131F3D',
+            gold: '#F5A623',
+            cyanAccent: '#00B4D8',
+          },
+          fontFamily: {
+            ui: ['IBM Plex Sans Arabic', 'Cairo', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0B132B;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 180, 216, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(245, 166, 35, 0.08) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: #F8FAFC;
+      font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    }
+
+    .glass-card {
+      background: rgba(19, 31, 61, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #F5A623;
+      border: 2px solid #0B132B;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(245, 166, 35, 0.5);
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"].cyan-slider::-webkit-slider-thumb {
+      background: #00B4D8;
+      box-shadow: 0 0 10px rgba(0, 180, 216, 0.5);
+    }
+
+    /* Editable Preview Focus */
+    [contenteditable="true"]:focus {
+      outline: 2px dashed rgba(245, 166, 35, 0.45);
+      outline-offset: 8px;
+      border-radius: 8px;
+    }
+
+    /* Custom Scrollbar for Code Block */
+    pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 999px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: rgba(245, 166, 35, 0.45);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-gold selection:text-midnight">
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-emerald-500 text-white font-semibold text-sm shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-4"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastText">تم نسخ الكود بنجاح!</span>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- Header -->
+    <header class="text-center mb-8 sm:mb-10">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs sm:text-sm font-medium mb-4">
+        <span>✍️</span>
+        <span>دليل تصميم الخطوط العربية • OFL Free Fonts</span>
+      </div>
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-3">
+        أداة تنسيق <span class="text-gold">الخطوط العربية</span>
+      </h1>
+      <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+        جرّب تزاوجات الخطوط العربية الحرة مباشرة، اختبر التشكيل والأرقام والمسافات على نصوص حقيقية، وانسخ كود CSS جاهز لمشروعك بضغطة زر.
+      </p>
+    </header>
+
+    <!-- Recommended Presets -->
+    <section class="glass-card rounded-3xl p-4 sm:p-5 mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <h2 class="text-sm font-bold text-gold flex items-center gap-2">
+          <span>✨</span>
+          <span>تزاوجات مقترحة سريعة:</span>
+        </h2>
+        <span class="text-xs text-slate-400">اضغط لتطبيق التنسيق فوراً</span>
+      </div>
+      <div id="presetsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Main Workspace Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Controls Sidebar (Right in RTL) -->
+      <aside class="lg:col-span-4 space-y-5">
+
+        <!-- Heading Font Controls -->
+        <div class="glass-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-gold"></span>
+              <span>خط العنوان</span>
+            </h3>
+            <span id="headingTypeBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-cyanAccent/15 text-cyanAccent border border-cyanAccent/30">
+              خط نصي / عنوان
+            </span>
+          </div>
+
+          <div>
+            <label for="headingFont" class="block text-xs text-slate-300 mb-1.5">اختر الخط (Google Fonts)</label>
+            <select
+              id="headingFont"
+              class="w-full rounded-xl bg-midnight border border-white/15 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-gold transition-colors cursor-pointer"
+            >
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">وزن الخط (Weight)</span>
+              <span id="headingWeightVal" class="text-gold font-bold">700</span>
+            </div>
+            <input id="headingWeight" type="range" min="400" max="900" step="100" value="700" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">حجم الخط (Size)</span>
+              <span id="headingSizeVal" class="text-gold font-bold">40px</span>
+            </div>
+            <input id="headingSize" type="range" min="24" max="72" step="1" value="40" />
+          </div>
+        </div>
+
+        <!-- Body Font Controls -->
+        <div class="glass-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyanAccent"></span>
+              <span>خط النص (الفقرات)</span>
+            </h3>
+            <span id="bodyTypeBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              مناسب للقراءة
+            </span>
+          </div>
+
+          <div>
+            <label for="bodyFont" class="block text-xs text-slate-300 mb-1.5">اختر الخط (Google Fonts)</label>
+            <select
+              id="bodyFont"
+              class="w-full rounded-xl bg-midnight border border-white/15 text-white px-3.5 py-2.5 text-sm focus:outline-none focus:border-cyanAccent transition-colors cursor-pointer"
+            >
+              <!-- Populated by JS -->
+            </select>
+          </div>
+
+          <!-- Display Font Warning Banner -->
+          <div
+            id="displayWarning"
+            class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/40 p-3 text-xs text-amber-200 leading-relaxed flex items-start gap-2.5"
+          >
+            <span class="text-base leading-none">⚠️</span>
+            <div>
+              <strong class="block text-amber-300 mb-0.5">تنبيه: خط عرض (Display) في الفقرات!</strong>
+              خطوط العرض مثل «لاليزار» و«عارف رقعة» مخصصة للعناوين الكبيرة والملصقات فقط. استخدامها في النصوص الطويلة يرهق العين ويبطئ القراءة.
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">وزن الخط (Weight)</span>
+              <span id="bodyWeightVal" class="text-cyanAccent font-bold">400</span>
+            </div>
+            <input id="bodyWeight" class="cyan-slider" type="range" min="300" max="700" step="100" value="400" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">حجم الخط (Size)</span>
+              <span id="bodySizeVal" class="text-cyanAccent font-bold">18px</span>
+            </div>
+            <input id="bodySize" class="cyan-slider" type="range" min="14" max="28" step="1" value="18" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs mb-1.5">
+              <span class="text-slate-300">تباعد الأسطر (Line Height)</span>
+              <span id="lineHeightVal" class="text-cyanAccent font-bold">1.8</span>
+            </div>
+            <input id="lineHeight" class="cyan-slider" type="range" min="1.2" max="2.4" step="0.1" value="1.8" />
+          </div>
+        </div>
+      </aside>
+
+      <!-- Live Preview & Code Area (Left in RTL) -->
+      <main class="lg:col-span-8 space-y-6">
+
+        <!-- Preview Toolbar -->
+        <div class="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs text-slate-400 ml-1">اختبر النص:</span>
+            <button
+              id="toggleDiacritics"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition-all cursor-pointer"
+            >
+              التشكيل (تَشْكِيل)
+            </button>
+            <button
+              id="toggleNumerals"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-medium bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 transition-all cursor-pointer"
+            >
+              الأرقام والترقيم (١٢٣ / 123)
+            </button>
+          </div>
+
+          <!-- Contrast / Theme Toggle -->
+          <button
+            id="themeToggle"
+            type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold/15 hover:bg-gold/25 border border-gold/40 text-gold transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <span id="themeIcon">☀️</span>
+            <span id="themeLabel">بطاقة فاتحة</span>
+          </button>
+        </div>
+
+        <!-- Live Preview Canvas -->
+        <section
+          id="previewCard"
+          class="rounded-3xl p-7 sm:p-10 transition-all duration-300 border border-white/10 shadow-2xl bg-[#0F172A] text-slate-100"
+        >
+          <div class="flex items-center justify-between mb-6 pb-3 border-b border-current/10 text-xs opacity-65">
+            <span>معاينة حية (اضغط على النص للتعديل المباشر)</span>
+            <span id="activePairingLabel">Cairo + IBM Plex Sans Arabic</span>
+          </div>
+
+          <!-- Editable Heading -->
+          <h2
+            id="previewHeading"
+            contenteditable="true"
+            spellcheck="false"
+            class="mb-5 transition-all duration-150 leading-snug"
+          >
+            ٤ أخطاء شائعة في الخطوط العربية تُضعف هويتك البصرية
+          </h2>
+
+          <!-- Editable Body -->
+          <p
+            id="previewBody"
+            contenteditable="true"
+            spellcheck="false"
+            class="transition-all duration-150 opacity-90"
+          >
+            اختيار الخط المناسب خطوة تسبق الألوان والمسافات؛ لأن الخط غير الملائم قد يربك القراءة أو يضعف الهوية البصرية حتى لو كان باقي التصميم متقناً. احرص دائماً على تجربة الخطوط في جمل حقيقية قبل اعتمادها رسمياً.
+          </p>
+
+          <!-- Optional Test Strip: Diacritics & Numerals -->
+          <div
+            id="testStrip"
+            class="hidden mt-7 pt-5 border-t border-current/10 space-y-3"
+          >
+            <div id="diacriticsBlock" class="hidden">
+              <div class="text-xs opacity-60 mb-1">اختبار علامات التشكيل:</div>
+              <div id="diacriticsText" class="text-lg">
+                تَنَاسُقُ الْحُرُوفِ وَالْمَسَافَاتِ يَصْنَعُ قِرَاءَةً مُرِيحَةً وَسَلِسَةً لِلْعَيْنِ.
+              </div>
+            </div>
+            <div id="numeralsBlock" class="hidden">
+              <div class="text-xs opacity-60 mb-1">اختبار الأرقام وعلامات الترقيم (بدون تشكيل):</div>
+              <div id="numeralsText" class="text-lg tracking-wide">
+                1234567890 &nbsp;|&nbsp; ١٢٣٤٥٦٧٨٩٠ &nbsp;|&nbsp; «تصميم!» — (٢٠٢٦)؟
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ready-to-Copy Code Section -->
+        <section class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white flex items-center gap-2">
+                <span>💻</span>
+                <span>كود التضمين والتنسيق (جاهز للنسخ)</span>
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">
+                أضف رابط Google Fonts داخل وسم &lt;head&gt; ثم استخدم قواعد CSS التالية.
+              </p>
+            </div>
+            <button
+              id="copyCodeBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-xl bg-gold hover:bg-amber-400 text-midnight font-bold text-xs sm:text-sm transition-all shadow-lg shadow-gold/20 flex items-center gap-2 cursor-pointer active:scale-95"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>نسخ الكود</span>
+            </button>
+          </div>
+
+          <pre
+            dir="ltr"
+            class="rounded-2xl bg-midnight/90 border border-white/10 p-4 text-xs sm:text-sm text-cyan-200 overflow-x-auto leading-relaxed font-mono"
+          ><code id="generatedCode"></code></pre>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-xs text-slate-500">
+      جميع الخطوط المعروضة مرخصة برخصة الخطوط المفتوحة (OFL) ومتاحة مجاناً عبر Google Fonts.
+    </footer>
+  </div>
+
+  <script>
+    // Font Catalog
+    const FONTS = [
+      { name: 'Cairo', label: 'Cairo (كايرو)', isDisplay: false, googleParam: 'Cairo:wght@300;400;500;600;700;800;900' },
+      { name: 'Tajawal', label: 'Tajawal (تجوّل)', isDisplay: false, googleParam: 'Tajawal:wght@300;400;500;700;800;900' },
+      { name: 'Almarai', label: 'Almarai (المراعي)', isDisplay: false, googleParam: 'Almarai:wght@300;400;700;800' },
+      { name: 'IBM Plex Sans Arabic', label: 'IBM Plex Sans Arabic', isDisplay: false, googleParam: 'IBM+Plex+Sans+Arabic:wght@300;400;500;600;700' },
+      { name: 'Noto Kufi Arabic', label: 'Noto Kufi Arabic (كوفي)', isDisplay: false, googleParam: 'Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900' },
+      { name: 'Amiri', label: 'Amiri (أميري - تراثي)', isDisplay: false, googleParam: 'Amiri:wght@400;700' },
+      { name: 'Readex Pro', label: 'Readex Pro', isDisplay: false, googleParam: 'Readex+Pro:wght@300;400;500;600;700' },
+      { name: 'Alexandria', label: 'Alexandria (الإسكندرية)', isDisplay: false, googleParam: 'Alexandria:wght@300;400;500;600;700;800;900' },
+      { name: 'El Messiri', label: 'El Messiri (المسيري)', isDisplay: false, googleParam: 'El+Messiri:wght@400;500;600;700' },
+      { name: 'Changa', label: 'Changa (تشانجا)', isDisplay: false, googleParam: 'Changa:wght@300;400;500;600;700;800' },
+      { name: 'Lalezar', label: 'Lalezar (لاليزار - خط عرض)', isDisplay: true, googleParam: 'Lalezar' },
+      { name: 'Aref Ruqaa', label: 'Aref Ruqaa (عارف رقعة - خط عرض)', isDisplay: true, googleParam: 'Aref+Ruqaa:wght@400;700' },
+    ];
+
+    // Recommended Pairings
+    const PRESETS = [
+      { title: 'عصري واحترافي', heading: 'Cairo', body: 'IBM Plex Sans Arabic', hWeight: 800, bWeight: 400 },
+      { title: 'تراثي وأنيق', heading: 'Amiri', body: 'Tajawal', hWeight: 700, bWeight: 400 },
+      { title: 'هندسي حاد', heading: 'Noto Kufi Arabic', body: 'Readex Pro', hWeight: 700, bWeight: 400 },
+      { title: 'إعلاني جريء', heading: 'Lalezar', body: 'Almarai', hWeight: 400, bWeight: 400 },
+    ];
+
+    // DOM Elements
+    const headingFontSel = document.getElementById('headingFont');
+    const bodyFontSel = document.getElementById('bodyFont');
+    const headingWeightInput = document.getElementById('headingWeight');
+    const headingSizeInput = document.getElementById('headingSize');
+    const bodyWeightInput = document.getElementById('bodyWeight');
+    const bodySizeInput = document.getElementById('bodySize');
+    const lineHeightInput = document.getElementById('lineHeight');
+
+    const headingWeightVal = document.getElementById('headingWeightVal');
+    const headingSizeVal = document.getElementById('headingSizeVal');
+    const bodyWeightVal = document.getElementById('bodyWeightVal');
+    const bodySizeVal = document.getElementById('bodySizeVal');
+    const lineHeightVal = document.getElementById('lineHeightVal');
+
+    const headingTypeBadge = document.getElementById('headingTypeBadge');
+    const bodyTypeBadge = document.getElementById('bodyTypeBadge');
+    const displayWarning = document.getElementById('displayWarning');
+
+    const previewCard = document.getElementById('previewCard');
+    const previewHeading = document.getElementById('previewHeading');
+    const previewBody = document.getElementById('previewBody');
+    const activePairingLabel = document.getElementById('activePairingLabel');
+
+    const testStrip = document.getElementById('testStrip');
+    const diacriticsBlock = document.getElementById('diacriticsBlock');
+    const numeralsBlock = document.getElementById('numeralsBlock');
+    const diacriticsText = document.getElementById('diacriticsText');
+    const numeralsText = document.getElementById('numeralsText');
+
+    const toggleDiacriticsBtn = document.getElementById('toggleDiacritics');
+    const toggleNumeralsBtn = document.getElementById('toggleNumerals');
+    const themeToggleBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    const generatedCode = document.getElementById('generatedCode');
+    const copyCodeBtn = document.getElementById('copyCodeBtn');
+    const presetsContainer = document.getElementById('presetsContainer');
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+
+    let isLightPreview = false;
+    let showDiacritics = false;
+    let showNumerals = false;
+
+    // Populate Font Dropdowns
+    function populateSelects() {
+      FONTS.forEach((font) => {
+        const opt1 = document.createElement('option');
+        opt1.value = font.name;
+        opt1.textContent = font.label;
+        headingFontSel.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = font.name;
+        opt2.textContent = font.label;
+        bodyFontSel.appendChild(opt2);
+      });
+
+      // Default Pairing
+      headingFontSel.value = 'Cairo';
+      bodyFontSel.value = 'IBM Plex Sans Arabic';
+    }
+
+    // Populate Presets
+    function populatePresets() {
+      PRESETS.forEach((preset) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'text-right px-4 py-3 rounded-2xl bg-white/5 hover:bg-gold/10 border border-white/10 hover:border-gold/40 transition-all cursor-pointer group';
+        btn.innerHTML = `
+          <div class="text-xs font-bold text-white group-hover:text-gold transition-colors mb-1">${preset.title}</div>
+          <div class="text-[11px] text-slate-400" dir="ltr">${preset.heading} + ${preset.body}</div>
+        `;
+        btn.addEventListener('click', () => {
+          headingFontSel.value = preset.heading;
+          bodyFontSel.value = preset.body;
+          headingWeightInput.value = preset.hWeight;
+          bodyWeightInput.value = preset.bWeight;
+          updateUI();
+        });
+        presetsContainer.appendChild(btn);
+      });
+    }
+
+    // Update Preview & Generated Code
+    function updateUI() {
+      const hFont = FONTS.find((f) => f.name === headingFontSel.value) || FONTS[0];
+      const bFont = FONTS.find((f) => f.name === bodyFontSel.value) || FONTS[3];
+
+      const hWeight = headingWeightInput.value;
+      const hSize = headingSizeInput.value;
+      const bWeight = bodyWeightInput.value;
+      const bSize = bodySizeInput.value;
+      const lHeight = lineHeightInput.value;
+
+      // Update labels
+      headingWeightVal.textContent = hWeight;
+      headingSizeVal.textContent = `${hSize}px`;
+      bodyWeightVal.textContent = bWeight;
+      bodySizeVal.textContent = `${bSize}px`;
+      lineHeightVal.textContent = lHeight;
+      activePairingLabel.textContent = `${hFont.name} + ${bFont.name}`;
+
+      // Badges & Warning
+      if (hFont.isDisplay) {
+        headingTypeBadge.textContent = 'خط عرض (للعناوين فقط)';
+        headingTypeBadge.className =
+          'text-[11px] px-2.5 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30';
+      } else {
+        headingTypeBadge.textContent = 'خط نصي / عنوان';
+        headingTypeBadge.className =
+          'text-[11px] px-2.5 py-0.5 rounded-full bg-cyanAccent/15 text-cyanAccent border border-cyanAccent/30';
+      }
+
+      if (bFont.isDisplay) {
+        displayWarning.classList.remove('hidden');
+        bodyTypeBadge.textContent = 'غير مناسب للفقرات ⚠️';
+        bodyTypeBadge.className =
+          'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      } else {
+        displayWarning.classList.add('hidden');
+        bodyTypeBadge.textContent = 'مناسب للقراءة';
+        bodyTypeBadge.className =
+          'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      }
+
+      // Apply Live Styles
+      previewHeading.style.fontFamily = `'${hFont.name}', sans-serif`;
+      previewHeading.style.fontWeight = hWeight;
+      previewHeading.style.fontSize = `${hSize}px`;
+
+      previewBody.style.fontFamily = `'${bFont.name}', sans-serif`;
+      previewBody.style.fontWeight = bWeight;
+      previewBody.style.fontSize = `${bSize}px`;
+      previewBody.style.lineHeight = lHeight;
+
+      diacriticsText.style.fontFamily = `'${bFont.name}', sans-serif`;
+      diacriticsText.style.fontWeight = bWeight;
+      numeralsText.style.fontFamily = `'${bFont.name}', sans-serif`;
+      numeralsText.style.fontWeight = bWeight;
+
+      // Build Google Fonts <link>
+      const uniqueParams = [...new Set([hFont.googleParam, bFont.googleParam])];
+      const fontUrl = `https://fonts.googleapis.com/css2?family=${uniqueParams.join('&family=')}&display=swap`;
+
+      const codeSnippet = `<!-- 1. Google Fonts Link (ضع الرابط داخل <head>) -->
+<link href="${fontUrl}" rel="stylesheet">
+
+/* 2. CSS Typography Rules */
+h1, h2 {
+  font-family: '${hFont.name}', sans-serif;
+  font-weight: ${hWeight};
+  font-size: ${hSize}px;
+}
+
+p {
+  font-family: '${bFont.name}', sans-serif;
+  font-weight: ${bWeight};
+  font-size: ${bSize}px;
+  line-height: ${lHeight};
+}`;
+      generatedCode.textContent = codeSnippet;
+    }
+
+    // Show Toast
+    function showToast(message) {
+      toastText.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2200);
+    }
+
+    // Copy Code Helper (iFrame-safe)
+    copyCodeBtn.addEventListener('click', () => {
+      try {
+        const text = generatedCode.textContent;
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('تم نسخ الكود بنجاح!');
+      } catch (err) {
+        showToast('تعذّر النسخ، يرجى التحديد والنسخ يدوياً.');
+      }
+    });
+
+    // Toggle Diacritics Test
+    toggleDiacriticsBtn.addEventListener('click', () => {
+      showDiacritics = !showDiacritics;
+      diacriticsBlock.classList.toggle('hidden', !showDiacritics);
+      toggleDiacriticsBtn.classList.toggle('bg-cyanAccent/20', showDiacritics);
+      toggleDiacriticsBtn.classList.toggle('border-cyanAccent', showDiacritics);
+      toggleDiacriticsBtn.classList.toggle('text-cyanAccent', showDiacritics);
+      testStrip.classList.toggle('hidden', !showDiacritics && !showNumerals);
+    });
+
+    // Toggle Numerals Test
+    toggleNumeralsBtn.addEventListener('click', () => {
+      showNumerals = !showNumerals;
+      numeralsBlock.classList.toggle('hidden', !showNumerals);
+      toggleNumeralsBtn.classList.toggle('bg-cyanAccent/20', showNumerals);
+      toggleNumeralsBtn.classList.toggle('border-cyanAccent', showNumerals);
+      toggleNumeralsBtn.classList.toggle('text-cyanAccent', showNumerals);
+      testStrip.classList.toggle('hidden', !showDiacritics && !showNumerals);
+    });
+
+    // Toggle Dark / Light Preview Card
+    themeToggleBtn.addEventListener('click', () => {
+      isLightPreview = !isLightPreview;
+      if (isLightPreview) {
+        previewCard.classList.remove('bg-[#0F172A]', 'text-slate-100', 'border-white/10');
+        previewCard.classList.add('bg-[#F8FAFC]', 'text-slate-900', 'border-slate-200');
+        themeIcon.textContent = '🌙';
+        themeLabel.textContent = 'بطاقة داكنة';
+      } else {
+        previewCard.classList.add('bg-[#0F172A]', 'text-slate-100', 'border-white/10');
+        previewCard.classList.remove('bg-[#F8FAFC]', 'text-slate-900', 'border-slate-200');
+        themeIcon.textContent = '☀️';
+        themeLabel.textContent = 'بطاقة فاتحة';
+      }
+    });
+
+    // Bind Input Events
+    [
+      headingFontSel,
+      bodyFontSel,
+      headingWeightInput,
+      headingSizeInput,
+      bodyWeightInput,
+      bodySizeInput,
+      lineHeightInput,
+    ].forEach((el) => el.addEventListener('input', updateUI));
+
+    // Init
+    populateSelects();
+    populatePresets();
+    updateUI();
+  </script>
+</body>
+</html>
